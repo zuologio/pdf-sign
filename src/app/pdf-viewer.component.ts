@@ -46,22 +46,28 @@ export class PdfViewerComponent implements OnChanges {
   async loadPdf() {
     const canvas = this.pdfCanvas.nativeElement;
     const context = canvas.getContext('2d')!;
-
-    pdfjsLib.getDocument({ data: this.pdfData }).promise.then((pdf: any) => {
-      pdf.getPage(1).then((page: any) => {
-        const viewport = page.getViewport({ scale: 1.5 });
-
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        const renderContext = {
-          canvasContext: context,
-          viewport: viewport
-        };
-        page.render(renderContext);
-
-        this.isLoading = false;
-      });
-    });
+  
+    try {
+      const pdf = await pdfjsLib.getDocument({ data: this.pdfData }).promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1.5 });
+  
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+  
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport
+      };
+  
+      const renderTask = page.render(renderContext);
+      await renderTask.promise;
+  
+      console.log('Rendering complete');
+      this.isLoading = false;
+    } catch (error) {
+      console.error('Error loading PDF:', error);
+      this.isLoading = false;
+    }
   }
 }
