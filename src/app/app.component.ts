@@ -6,18 +6,21 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { PdfViewerComponent } from "./pdf-viewer.component";
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet, 
-    MatButtonModule, 
-    MatInputModule, 
+    RouterOutlet,
+    MatButtonModule,
+    MatInputModule,
     MatIconModule,
-    FormsModule, 
+    FormsModule,
     CommonModule,
-    MatFormFieldModule],
+    MatFormFieldModule,
+    PdfViewerComponent
+],
   template: `
   
     <div style="display: flex; flex-direction: row; align-content: center; justify-content: center;">
@@ -32,7 +35,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
             }
             
             <input hidden (change)="onFileSelected($event)" #fileInput type="file" accept="application/pdf">
-            <!-- <mat-hint>Errors appear instantly!</mat-hint> -->
+            <!-- <mat-hint>Suggest how pdf upload works!</mat-hint> -->
           </mat-form-field>
           
           @if (!selectedFile) {
@@ -46,7 +49,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
           }
           
         </form>
+      
     </div>
+
+    @if(pdfByteArray) {
+      <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>  
+    }
   `, 
   styles: [`
     div {
@@ -66,6 +74,7 @@ export class AppComponent {
   @ViewChild('fileInput') fileInput!: ElementRef;
   
   selectedFile: File | null = null;
+  pdfByteArray: Uint8Array | null = null;
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -84,10 +93,8 @@ export class AppComponent {
       const reader = new FileReader();
       reader.onload = (event) => {
         const arrayBuffer = event.target?.result as ArrayBuffer;
-        const byteArray = new Uint8Array(arrayBuffer);
-        // Now you have the byte array of the PDF file
-        console.log('Byte array:', byteArray);
-        // You can process the byte array further as needed
+        this.pdfByteArray = new Uint8Array(arrayBuffer);
+        // console.log('Byte array:', this.pdfByteArray);
       };
       reader.readAsArrayBuffer(this.selectedFile);
     } else {
