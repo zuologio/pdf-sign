@@ -55,8 +55,8 @@ import { PdfEditorComponent } from './pdf-editor.component';
     </div>
 
     @if(pdfByteArray) {
-      <!-- <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>   -->
-      <app-pdf-editor [pdfData]="pdfByteArray"></app-pdf-editor>
+      <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>  
+      <!-- <app-pdf-editor [pdfData]="pdfByteArray"></app-pdf-editor> -->
     }
   `, 
   styles: [`

@@ -2,30 +2,44 @@ import { Component, ViewChild, ElementRef, Input, OnChanges } from '@angular/cor
 import * as pdfjsLib from 'pdfjs-dist';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CommonModule } from '@angular/common';
-
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { PDFDocument } from 'pdf-lib';
 
 @Component({
   selector: 'app-pdf-viewer',
   standalone: true,
-  imports: [MatProgressBarModule, CommonModule],
+  imports: [
+    MatProgressBarModule, 
+    CommonModule,
+    MatButtonModule,
+    MatIconModule
+  ],
   template: `
     <div style="display: flex; flex-direction: column; align-items: center;">
       @if(isLoading) {
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       }
-      <div id="pdf-canvas">
-        <canvas #pdfCanvas></canvas>
+      <div style="display: flex; flex-direction: row">
+        <div id="pdf-canvas">
+          <canvas #pdfCanvas></canvas>
 
-        <img
-          #signatureImg
-          src="assets/signature.png"
-          class="draggable-signature"
-          [ngStyle]="{ top: signaturePosition.top + 'px', left: signaturePosition.left + 'px' }"
-          draggable="true"
-          (dragstart)="onDragStart($event)"
-          (dragend)="onDragEnd($event)"
-          style="position: absolute; width: 150px; height: auto;"
-        />
+          <img
+            #signatureImg
+            src="assets/signature.png"
+            class="draggable-signature"
+            [ngStyle]="{ top: signaturePosition.top + 'px', left: signaturePosition.left + 'px' }"
+            draggable="true"
+            (dragstart)="onDragStart($event)"
+            (dragend)="onDragEnd($event)"
+            style="position: absolute; width: 150px; height: auto;"
+          />
+        </div>
+        <div>
+          <button type="button" mat-fab (click)="addSignatureToPDF()">
+              <mat-icon>download</mat-icon>
+            </button>
+        </div>
       </div>
     </div>
   `,
@@ -72,6 +86,7 @@ export class PdfViewerComponent implements OnChanges {
   private offsetX = 0;
   private offsetY = 0;
   private isDragging = false;
+  pdfDoc: PDFDocument | null = null;
 
   constructor() {
     (pdfjsLib as any).GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.mjs';
@@ -82,7 +97,9 @@ export class PdfViewerComponent implements OnChanges {
     this.loadPdf();
   }
 
-  loadPdf() {
+  async loadPdf() {
+    this.pdfDoc = await PDFDocument.load(this.pdfData);
+
     const canvas = this.pdfCanvas.nativeElement;
     const context = canvas.getContext('2d')!;
     // context.clearRect(0, 0, canvas.width, canvas.height)
@@ -127,42 +144,36 @@ export class PdfViewerComponent implements OnChanges {
     }
   }
 
-  // // Funzione per inserire la firma nel PDF utilizzando pdf-lib
-  // async addSignatureToPDF() {
-  //   const existingPdfBytes = await fetch('assets/document.pdf').then(res => res.arrayBuffer());
-  //   const pdfDoc = await PDFDocument.load(existingPdfBytes);
+  async addSignatureToPDF():Promise<void> {
+    debugger
+    const page = this.pdfDoc!.getPage(0);
 
-  //   const page = pdfDoc.getPage(0);
+    const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
+    const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
-  //   // Carica l'immagine della firma
-  //   const pngImageBytes = await fetch('assets/firma.png').then(res => res.arrayBuffer());
-  //   const pngImage = await pdfDoc.embedPng(pngImageBytes);
+    const x = this.signaturePosition.left;
+    const y = page.getHeight() - this.signaturePosition.top - this.signatureImg.nativeElement.height;
 
-  //   // Calcola la posizione della firma rispetto alle dimensioni PDF
-  //   const x = this.signaturePosition.left;
-  //   const y = page.getHeight() - this.signaturePosition.top - this.signatureImg.nativeElement.height;
+    page.drawImage(pngImage, {
+      x: x,
+      y: y,
+      width: 336, 
+      height: 75  
+    });
 
-  //   page.drawImage(pngImage, {
-  //     x: x,
-  //     y: y,
-  //     width: 150, // Larghezza dell'immagine
-  //     height: 50  // Altezza dell'immagine
-  //   });
+    const signedPdf= await this.pdfDoc!.save();
 
-  //   // Salva il nuovo PDF
-  //   const pdfBytes = await pdfDoc.save();
-  //   this.downloadPDF(pdfBytes, 'document-signed.pdf');
-  // }
+    this.onDownload(signedPdf);
+  }
 
-  // // Funzione per scaricare il PDF firmato
-  // downloadPDF(pdfBytes: Uint8Array, filename: string) {
-  //   const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-  //   const url = window.URL.createObjectURL(blob);
-  //   const a = document.createElement('a');
-  //   a.href = url;
-  //   a.download = filename;
-  //   a.click();
-  //   window.URL.revokeObjectURL(url);
-  // }
-
+  onDownload(pdfBytes: Uint8Array) {
+      const filename = 'test'; // TODO: pass as input param from parent 
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.URL.revokeObjectURL(url);  
+  }
 }
