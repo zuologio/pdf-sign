@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { PdfViewerComponent } from "./pdf-viewer.component";
+import { PdfEditorComponent } from './pdf-editor.component';
 
 @Component({
   selector: 'app-root',
@@ -19,7 +20,8 @@ import { PdfViewerComponent } from "./pdf-viewer.component";
     FormsModule,
     CommonModule,
     MatFormFieldModule,
-    PdfViewerComponent
+    PdfViewerComponent,
+    PdfEditorComponent
 ],
   template: `
   
@@ -53,7 +55,8 @@ import { PdfViewerComponent } from "./pdf-viewer.component";
     </div>
 
     @if(pdfByteArray) {
-      <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>  
+      <!-- <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>   -->
+      <app-pdf-editor [pdfData]="pdfByteArray"></app-pdf-editor>
     }
   `, 
   styles: [`
