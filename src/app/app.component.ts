@@ -44,7 +44,7 @@ import { PdfViewerComponent } from "./pdf-viewer.component";
             </button>
           } @else {
             <button type="button" mat-fab extended (click)="onUpload()">
-              <mat-icon>upload</mat-icon> Upload
+              <mat-icon>upload</mat-icon> UPLOAD
             </button>
           }
           

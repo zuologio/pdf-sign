@@ -8,22 +8,22 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
   standalone: true,
   imports: [MatProgressBarModule],
   template: `
-    @if(isLoading) {
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-    }
-
-    <div>
-      <canvas #pdfCanvas></canvas>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      @if(isLoading) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+      <div id="pdf-canvas">
+        <canvas #pdfCanvas></canvas>
+      </div>
     </div>
-  
-    
   `,
   styles: [`  
-    div {
+    #pdf-canvas {
       padding: 20px;
       margin: 20px;
       border: 1px solid #ccc;
       border-radius: 10px;
+      width: 920px;
     }
   `]
 })
@@ -36,7 +36,6 @@ export class PdfViewerComponent implements OnChanges {
   constructor() {
     (pdfjsLib as any).GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.mjs';
   }
-
 
   ngOnChanges() {
     this.isLoading = true;
