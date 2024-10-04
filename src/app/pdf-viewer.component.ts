@@ -32,10 +32,10 @@ import { PDFDocument } from 'pdf-lib';
             draggable="true"
             (dragstart)="onDragStart($event)"
             (dragend)="onDragEnd($event)"
-            style="position: absolute; width: 150px; height: auto;"
+            style="border: 1px solid #ccc;"
           />
         </div>
-        <div>
+        <div style="padding: 20px;">
           <button type="button" mat-fab (click)="addSignatureToPDF()">
               <mat-icon>download</mat-icon>
             </button>
@@ -63,8 +63,6 @@ import { PDFDocument } from 'pdf-lib';
     .draggable-signature {
       position: absolute;
       cursor: grab; 
-      width: 150px; 
-      height: auto;
     }
 
     .draggable-signature:active {
@@ -106,10 +104,12 @@ export class PdfViewerComponent implements OnChanges {
 
     pdfjsLib.getDocument({ data: this.pdfData }).promise.then((pdf: any) => {
       pdf.getPage(1).then((page: any) => {
-        const viewport = page.getViewport({ scale: 1.5 });
+        
+        const viewport = page.getViewport({ scale: 2 }); // scale: 1.5 is sharper
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
+        console.log('pdfjs page', canvas.height, canvas.width);
 
         const renderContext = {
           canvasContext: context,
@@ -145,20 +145,20 @@ export class PdfViewerComponent implements OnChanges {
   }
 
   async addSignatureToPDF():Promise<void> {
-    debugger
     const page = this.pdfDoc!.getPage(0);
+    console.log('pdf lib page: ', page.getHeight(), page.getWidth());
 
     const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
     const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
-    const x = this.signaturePosition.left;
-    const y = page.getHeight() - this.signaturePosition.top - this.signatureImg.nativeElement.height;
+    const x = this.signaturePosition.left /2;
+    const y = page.getHeight() - (this.signaturePosition.top/2) - this.signatureImg.nativeElement.height;
 
     page.drawImage(pngImage, {
       x: x,
       y: y,
-      width: 336, 
-      height: 75  
+      width: this.signatureImg.nativeElement.width/2,
+      height: this.signatureImg.nativeElement.height/2
     });
 
     const signedPdf= await this.pdfDoc!.save();
