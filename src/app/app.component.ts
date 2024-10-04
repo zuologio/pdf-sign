@@ -81,8 +81,15 @@ export class AppComponent {
 
   onUpload(): void {
     if (this.selectedFile) {
-      // Handle the file upload logic here
-      console.log('Uploading file:', this.selectedFile.name);
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const arrayBuffer = event.target?.result as ArrayBuffer;
+        const byteArray = new Uint8Array(arrayBuffer);
+        // Now you have the byte array of the PDF file
+        console.log('Byte array:', byteArray);
+        // You can process the byte array further as needed
+      };
+      reader.readAsArrayBuffer(this.selectedFile);
     } else {
       console.log('No file selected.');
     }
