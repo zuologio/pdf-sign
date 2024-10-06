@@ -35,7 +35,7 @@ import interact from 'interactjs';
             #signatureImg
             src="assets/signature.png"
             class="draggable-signature"
-            [ngStyle]="{ top: signaturePosition.top + 'px', left: signaturePosition.left + 'px' }"
+            style="top: 0px; left: 0px;"
           />
         </div>
         <!-- <div style="padding: 20px;">
@@ -86,10 +86,11 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
 
   scale = 2;
   isLoading = false;
-  signaturePosition = { top: 0, left: 0 };
 
   canvasRect!: DOMRect;
   pdfDoc: PDFDocument | null = null;
+  signatureImgX = 0;
+  signatureImgY = 0;
 
   constructor() {
     (pdfjsLib as any).GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.mjs';
@@ -140,11 +141,11 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     inertia: true,
     modifiers: [
       interact.modifiers.restrictRect({
-        restriction: 'parent',
-        endOnly: true
-      })
-    ]
-  });
+            restriction: 'parent',
+            endOnly: true
+          })
+        ]
+      });
     }
 
   dragMoveListener(event: any) {
@@ -155,6 +156,10 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     target.style.transform = `translate(${x}px, ${y}px)`;
     target.setAttribute('data-x', x.toString());
     target.setAttribute('data-y', y.toString());
+
+    console.log('dragging:', x, y);
+    this.signatureImgX = x;
+    this.signatureImgY = y;
   }
 
   async loadPdf() {
@@ -195,8 +200,8 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
     const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
-    const x = this.signaturePosition.left / this.scale;
-    const y = page.getHeight() - (this.signaturePosition.top / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
+    const x = this.signatureImgX / this.scale;
+    const y = page.getHeight() - (this.signatureImgY / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
     console.log('pdf lib page coords:', x, y);
     page.drawImage(pngImage, {
       x: x,
