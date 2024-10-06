@@ -105,14 +105,19 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
       interact(this.signatureImg.nativeElement).resizable({
         edges: { left: true, right: true, bottom: true, top: true },
         listeners: {
-          move(event) {
+            move(event) {
             const { target } = event;
             let x = (parseFloat(target.getAttribute('data-x')) || 0);
             let y = (parseFloat(target.getAttribute('data-y')) || 0);
 
+            // Maintain aspect ratio
+            const aspectRatio = target.naturalWidth / target.naturalHeight;
+            const newWidth = event.rect.width;
+            const newHeight = newWidth / aspectRatio;
+
             // Update the element's style
-            target.style.width = `${event.rect.width}px`;
-            target.style.height = `${event.rect.height}px`;
+            target.style.width = `${newWidth}px`;
+            target.style.height = `${newHeight}px`;
 
             // Translate when resizing from top or left edges
             x += event.deltaRect.left;
@@ -122,7 +127,7 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
 
             target.setAttribute('data-x', x.toString());
             target.setAttribute('data-y', y.toString());
-          }
+            }
         }, modifiers: [
           // keep the edges inside the parent
           interact.modifiers.restrictEdges({
