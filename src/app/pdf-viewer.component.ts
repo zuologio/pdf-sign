@@ -1,10 +1,11 @@
-import { Component, ViewChild, ElementRef, Input, OnChanges } from '@angular/core';
+import { Component, ViewChild, ElementRef, Input, OnChanges, AfterViewInit } from '@angular/core';
 import * as pdfjsLib from 'pdfjs-dist';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PDFDocument } from 'pdf-lib';
+import interact from 'interactjs';
 
 @Component({
   selector: 'app-pdf-viewer',
@@ -35,9 +36,6 @@ import { PDFDocument } from 'pdf-lib';
             src="assets/signature.png"
             class="draggable-signature"
             [ngStyle]="{ top: signaturePosition.top + 'px', left: signaturePosition.left + 'px' }"
-            draggable="true"
-            (dragstart)="onDragStart($event)"
-            (dragend)="onDragEnd($event)"
           />
         </div>
         <!-- <div style="padding: 20px;">
@@ -79,7 +77,7 @@ import { PDFDocument } from 'pdf-lib';
     }
   `]
 })
-export class PdfViewerComponent implements OnChanges {
+export class PdfViewerComponent implements OnChanges, AfterViewInit {
   @Input() pdfData!: Uint8Array;
   @Input() pdfName!: string;
 
@@ -91,9 +89,6 @@ export class PdfViewerComponent implements OnChanges {
   signaturePosition = { top: 0, left: 0 };
 
   canvasRect!: DOMRect;
-  private offsetX = 0;
-  private offsetY = 0;
-  private isDragging = false;
   pdfDoc: PDFDocument | null = null;
 
   constructor() {
@@ -103,6 +98,63 @@ export class PdfViewerComponent implements OnChanges {
   ngOnChanges() {
     this.isLoading = true;
     this.loadPdf();
+  }
+
+  ngAfterViewInit() {
+      interact(this.signatureImg.nativeElement).resizable({
+        edges: { left: true, right: true, bottom: true, top: true },
+        listeners: {
+          move(event) {
+            const { target } = event;
+            let x = (parseFloat(target.getAttribute('data-x')) || 0);
+            let y = (parseFloat(target.getAttribute('data-y')) || 0);
+
+            // Update the element's style
+            target.style.width = `${event.rect.width}px`;
+            target.style.height = `${event.rect.height}px`;
+
+            // Translate when resizing from top or left edges
+            x += event.deltaRect.left;
+            y += event.deltaRect.top;
+
+            target.style.transform = `translate(${x}px, ${y}px)`;
+
+            target.setAttribute('data-x', x.toString());
+            target.setAttribute('data-y', y.toString());
+          }
+        }, modifiers: [
+          // keep the edges inside the parent
+          interact.modifiers.restrictEdges({
+            outer: 'parent'
+          }),
+
+          // minimum size
+          interact.modifiers.restrictSize({
+            min: { width: 100, height: 50 }
+          })
+        ],
+
+        inertia: true
+      }).draggable({
+    listeners: { move: this.dragMoveListener.bind(this) },
+    inertia: true,
+    modifiers: [
+      interact.modifiers.restrictRect({
+        restriction: 'parent',
+        endOnly: true
+      })
+    ]
+  });
+    }
+
+  dragMoveListener(event: any) {
+    const target = event.target;
+    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+    target.style.transform = `translate(${x}px, ${y}px)`;
+    target.setAttribute('data-x', x.toString());
+    target.setAttribute('data-y', y.toString());
   }
 
   async loadPdf() {
@@ -133,27 +185,6 @@ export class PdfViewerComponent implements OnChanges {
         });
       });
     });
-  }
-
-  onDragStart(event: DragEvent) {
-    const rect = this.signatureImg.nativeElement.getBoundingClientRect();
-    this.offsetX = event.clientX - rect.left;
-    this.offsetY = event.clientY - rect.top;
-    this.isDragging = true;
-  }
-
-  onDragEnd(event: DragEvent) {
-    if (this.isDragging) {
-      const rect = this.pdfCanvas.nativeElement.getBoundingClientRect();
-
-      // Calculate the final position of the signature relative to the canvas
-      this.signaturePosition.top = event.clientY - rect.top - this.offsetY;
-      this.signaturePosition.left = event.clientX - rect.left - this.offsetX;
-
-      this.isDragging = false;
-
-      console.log('canvas signature coords:', this.signaturePosition);
-    }
   }
 
   async addSignatureToPDF():Promise<void> {
