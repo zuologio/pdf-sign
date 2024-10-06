@@ -20,6 +20,11 @@ import { PDFDocument } from 'pdf-lib';
       @if(isLoading) {
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       }
+      <div style="padding: 20px;">
+        <button type="button" mat-fab (click)="addSignatureToPDF()">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
       <div style="display: flex; flex-direction: row">
         <div id="pdf-canvas">
           <canvas #pdfCanvas></canvas>
@@ -35,19 +40,19 @@ import { PDFDocument } from 'pdf-lib';
             (dragend)="onDragEnd($event)"
           />
         </div>
-        <div style="padding: 20px;">
+        <!-- <div style="padding: 20px;">
           <button type="button" mat-fab (click)="addSignatureToPDF()">
               <mat-icon>download</mat-icon>
             </button>
-        </div>
+        </div> -->
       </div>
     </div>
   `,
   styles: [`  
     #pdf-canvas {
-      margin: 20px;
-      border: 10px solid #ccc;
-      border-radius: 10px;
+      // margin: 20px;
+      // border: 10px solid #ccc;
+      // border-radius: 10px;
       position: relative;
       display: inline-block;
       background-color: #ccc;
@@ -114,7 +119,7 @@ export class PdfViewerComponent implements OnChanges {
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        console.log('pdfjs page', canvas.height, canvas.width);
+        console.log('pdf page:', viewport.height, viewport.width);
 
         const renderContext = {
           canvasContext: context,
@@ -123,6 +128,8 @@ export class PdfViewerComponent implements OnChanges {
         page.render(renderContext).promise.then(() => {
           this.isLoading = false;
           this.canvasRect = this.pdfCanvas.nativeElement.getBoundingClientRect();
+          
+          console.log('canvas page:', this.canvasRect.height, this.canvasRect.width);
         });
       });
     });
@@ -145,21 +152,21 @@ export class PdfViewerComponent implements OnChanges {
 
       this.isDragging = false;
 
-      // console.log('Coordinate finali della firma rispetto al canvas:', this.signaturePosition);
+      console.log('canvas signature coords:', this.signaturePosition);
     }
   }
 
   async addSignatureToPDF():Promise<void> {
     const page = this.pdfDoc!.getPage(0);
 
-    // console.log('pdf lib page: ', page.getHeight(), page.getWidth());
+    console.log('pdf lib page: ', page.getHeight(), page.getWidth());
 
     const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
     const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
     const x = this.signaturePosition.left / this.scale;
     const y = page.getHeight() - (this.signaturePosition.top / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
-
+    console.log('pdf lib page coords:', x, y);
     page.drawImage(pngImage, {
       x: x,
       y: y,
