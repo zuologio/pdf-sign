@@ -55,7 +55,10 @@ import { PdfEditorComponent } from './pdf-editor.component';
     </div>
 
     @if(pdfByteArray) {
-      <app-pdf-viewer [pdfData]="pdfByteArray"></app-pdf-viewer>  
+      <app-pdf-viewer 
+        [pdfData]="pdfByteArray" 
+        [pdfName]="selectedFile!.name">
+      </app-pdf-viewer>  
       <!-- <app-pdf-editor [pdfData]="pdfByteArray"></app-pdf-editor> -->
     }
   `, 
@@ -87,6 +90,7 @@ export class AppComponent {
   }
 
   onClear(): void {
+    this.pdfByteArray = null;
     this.selectedFile = null;
     this.fileInput.nativeElement.value = '';
   }

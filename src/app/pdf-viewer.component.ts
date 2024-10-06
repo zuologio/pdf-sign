@@ -25,6 +25,7 @@ import { PDFDocument } from 'pdf-lib';
           <canvas #pdfCanvas></canvas>
 
           <img
+            id="signatureImg"
             #signatureImg
             src="assets/signature.png"
             class="draggable-signature"
@@ -32,7 +33,6 @@ import { PDFDocument } from 'pdf-lib';
             draggable="true"
             (dragstart)="onDragStart($event)"
             (dragend)="onDragEnd($event)"
-            style="border: 1px solid #ccc;"
           />
         </div>
         <div style="padding: 20px;">
@@ -45,13 +45,16 @@ import { PDFDocument } from 'pdf-lib';
   `,
   styles: [`  
     #pdf-canvas {
-      padding: 20px;
       margin: 20px;
-      border: 1px solid #ccc;
+      border: 10px solid #ccc;
       border-radius: 10px;
-      width: 920px;
       position: relative;
       display: inline-block;
+      background-color: #ccc;
+    }
+
+    #signatureImg {
+      border: 1px dashed #ccc;
     }
 
     canvas {
@@ -73,11 +76,13 @@ import { PDFDocument } from 'pdf-lib';
 })
 export class PdfViewerComponent implements OnChanges {
   @Input() pdfData!: Uint8Array;
+  @Input() pdfName!: string;
+
   @ViewChild('pdfCanvas', { static: true }) pdfCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('signatureImg', { static: true }) signatureImg!: ElementRef<HTMLImageElement>;
 
+  scale = 2;
   isLoading = false;
-   // Posizione iniziale della firma
   signaturePosition = { top: 0, left: 0 };
 
   canvasRect!: DOMRect;
@@ -105,7 +110,7 @@ export class PdfViewerComponent implements OnChanges {
     pdfjsLib.getDocument({ data: this.pdfData }).promise.then((pdf: any) => {
       pdf.getPage(1).then((page: any) => {
         
-        const viewport = page.getViewport({ scale: 2 }); // scale: 1.5 is sharper
+        const viewport = page.getViewport({ scale: this.scale }); // scale: 1.5 is sharper
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -140,25 +145,26 @@ export class PdfViewerComponent implements OnChanges {
 
       this.isDragging = false;
 
-      console.log('Coordinate finali della firma rispetto al canvas:', this.signaturePosition);
+      // console.log('Coordinate finali della firma rispetto al canvas:', this.signaturePosition);
     }
   }
 
   async addSignatureToPDF():Promise<void> {
     const page = this.pdfDoc!.getPage(0);
-    console.log('pdf lib page: ', page.getHeight(), page.getWidth());
+
+    // console.log('pdf lib page: ', page.getHeight(), page.getWidth());
 
     const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
     const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
-    const x = this.signaturePosition.left /2;
-    const y = page.getHeight() - (this.signaturePosition.top/2) - this.signatureImg.nativeElement.height;
+    const x = this.signaturePosition.left / this.scale;
+    const y = page.getHeight() - (this.signaturePosition.top / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
 
     page.drawImage(pngImage, {
       x: x,
       y: y,
-      width: this.signatureImg.nativeElement.width/2,
-      height: this.signatureImg.nativeElement.height/2
+      width: this.signatureImg.nativeElement.width / this.scale,
+      height: this.signatureImg.nativeElement.height / this.scale
     });
 
     const signedPdf= await this.pdfDoc!.save();
@@ -167,7 +173,7 @@ export class PdfViewerComponent implements OnChanges {
   }
 
   onDownload(pdfBytes: Uint8Array) {
-      const filename = 'test'; // TODO: pass as input param from parent 
+      const filename = this.pdfName; 
       const blob = new Blob([pdfBytes], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
