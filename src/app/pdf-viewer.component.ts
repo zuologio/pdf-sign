@@ -6,16 +6,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PDFDocument } from 'pdf-lib';
 import interact from 'interactjs';
+import { OverlayImageComponent } from "./overlay-image.component";
 
 @Component({
   selector: 'app-pdf-viewer',
   standalone: true,
   imports: [
-    MatProgressBarModule, 
+    MatProgressBarModule,
     CommonModule,
     MatButtonModule,
-    MatIconModule
-  ],
+    MatIconModule,
+    OverlayImageComponent
+],
   template: `
     <div style="display: flex; flex-direction: column; align-items: center;">
       @if(isLoading) {
@@ -30,13 +32,14 @@ import interact from 'interactjs';
         <div id="pdf-canvas">
           <canvas #pdfCanvas></canvas>
 
-          <img
+          <!-- <img
             id="signatureImg"
             #signatureImg
             src="assets/signature.png"
             class="draggable-signature"
             style="top: 0px; left: 0px;"
-          />
+          /> -->
+          <app-overlay-image></app-overlay-image>
         </div>
         <!-- <div style="padding: 20px;">
           <button type="button" mat-fab (click)="addSignatureToPDF()">
@@ -56,9 +59,9 @@ import interact from 'interactjs';
       background-color: #ccc;
     }
 
-    #signatureImg {
-      border: 1px dashed #ccc;
-    }
+    // #signatureImg {
+    //   border: 1px dashed #ccc;
+    // }
 
     canvas {
       display: block;
@@ -66,31 +69,31 @@ import interact from 'interactjs';
       height: auto;
     }
 
-    .draggable-signature {
-      position: absolute;
-      cursor: grab; 
-    }
+    // .draggable-signature {
+    //   position: absolute;
+    //   cursor: grab; 
+    // }
 
-    .draggable-signature:active {
-      cursor: grabbing;
-      opacity: 0.8; 
-    }
+    // .draggable-signature:active {
+    //   cursor: grabbing;
+    //   opacity: 0.8; 
+    // }
   `]
 })
-export class PdfViewerComponent implements OnChanges, AfterViewInit {
+export class PdfViewerComponent implements OnChanges {
   @Input() pdfData!: Uint8Array;
   @Input() pdfName!: string;
 
   @ViewChild('pdfCanvas', { static: true }) pdfCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('signatureImg', { static: true }) signatureImg!: ElementRef<HTMLImageElement>;
+  //@ViewChild('signatureImg', { static: true }) signatureImg!: ElementRef<HTMLImageElement>;
 
   scale = 2;
   isLoading = false;
 
   canvasRect!: DOMRect;
   pdfDoc: PDFDocument | null = null;
-  signatureImgX = 0;
-  signatureImgY = 0;
+  // signatureImgX = 0;
+  // signatureImgY = 0;
 
   constructor() {
     (pdfjsLib as any).GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.mjs';
@@ -101,71 +104,71 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     this.loadPdf();
   }
 
-  ngAfterViewInit() {
-      interact(this.signatureImg.nativeElement).resizable({
-        edges: { left: true, right: true, bottom: true, top: true },
-        listeners: {
-            move(event) {
-            const { target } = event;
-            let x = (parseFloat(target.getAttribute('data-x')) || 0);
-            let y = (parseFloat(target.getAttribute('data-y')) || 0);
+  // ngAfterViewInit() {
+  //     interact(this.signatureImg.nativeElement).resizable({
+  //       edges: { left: true, right: true, bottom: true, top: true },
+  //       listeners: {
+  //           move(event) {
+  //           const { target } = event;
+  //           let x = (parseFloat(target.getAttribute('data-x')) || 0);
+  //           let y = (parseFloat(target.getAttribute('data-y')) || 0);
 
-            // Maintain aspect ratio
-            const aspectRatio = target.naturalWidth / target.naturalHeight;
-            const newWidth = event.rect.width;
-            const newHeight = newWidth / aspectRatio;
+  //           // Maintain aspect ratio
+  //           const aspectRatio = target.naturalWidth / target.naturalHeight;
+  //           const newWidth = event.rect.width;
+  //           const newHeight = newWidth / aspectRatio;
 
-            // Update the element's style
-            target.style.width = `${newWidth}px`;
-            target.style.height = `${newHeight}px`;
+  //           // Update the element's style
+  //           target.style.width = `${newWidth}px`;
+  //           target.style.height = `${newHeight}px`;
 
-            // Translate when resizing from top or left edges
-            x += event.deltaRect.left;
-            y += event.deltaRect.top;
+  //           // Translate when resizing from top or left edges
+  //           x += event.deltaRect.left;
+  //           y += event.deltaRect.top;
 
-            target.style.transform = `translate(${x}px, ${y}px)`;
+  //           target.style.transform = `translate(${x}px, ${y}px)`;
 
-            target.setAttribute('data-x', x.toString());
-            target.setAttribute('data-y', y.toString());
-            }
-        }, modifiers: [
-          // keep the edges inside the parent
-          interact.modifiers.restrictEdges({
-            outer: 'parent'
-          }),
+  //           target.setAttribute('data-x', x.toString());
+  //           target.setAttribute('data-y', y.toString());
+  //           }
+  //       }, modifiers: [
+  //         // keep the edges inside the parent
+  //         interact.modifiers.restrictEdges({
+  //           outer: 'parent'
+  //         }),
 
-          // minimum size
-          interact.modifiers.restrictSize({
-            min: { width: 100, height: 50 }
-          })
-        ],
+  //         // minimum size
+  //         interact.modifiers.restrictSize({
+  //           min: { width: 100, height: 50 }
+  //         })
+  //       ],
 
-        inertia: true
-      }).draggable({
-    listeners: { move: this.dragMoveListener.bind(this) },
-    inertia: true,
-    modifiers: [
-      interact.modifiers.restrictRect({
-            restriction: 'parent',
-            endOnly: true
-          })
-        ]
-      });
-    }
+  //       inertia: true
+  //     }).draggable({
+  //   listeners: { move: this.dragMoveListener.bind(this) },
+  //   inertia: true,
+  //   modifiers: [
+  //     interact.modifiers.restrictRect({
+  //           restriction: 'parent',
+  //           endOnly: true
+  //         })
+  //       ]
+  //     });
+  //   }
 
-  dragMoveListener(event: any) {
-    const target = event.target;
-    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
-    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+  // dragMoveListener(event: any) {
+  //   const target = event.target;
+  //   const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+  //   const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
 
-    target.style.transform = `translate(${x}px, ${y}px)`;
-    target.setAttribute('data-x', x.toString());
-    target.setAttribute('data-y', y.toString());
+  //   target.style.transform = `translate(${x}px, ${y}px)`;
+  //   target.setAttribute('data-x', x.toString());
+  //   target.setAttribute('data-y', y.toString());
 
-    // console.log('dragging:', x, y);
-    this.signatureImgX = x;
-    this.signatureImgY = y;
-  }
+  //   // console.log('dragging:', x, y);
+  //   this.signatureImgX = x;
+  //   this.signatureImgY = y;
+  // }
 
   async loadPdf() {
     this.pdfDoc = await PDFDocument.load(this.pdfData);
@@ -205,15 +208,15 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     const pngImageBytes = await fetch('assets/signature.png').then(res => res.arrayBuffer());
     const pngImage = await this.pdfDoc!.embedPng(pngImageBytes);
 
-    const x = this.signatureImgX / this.scale;
-    const y = page.getHeight() - (this.signatureImgY / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
-    console.log('pdf lib page coords:', x, y);
-    page.drawImage(pngImage, {
-      x: x,
-      y: y,
-      width: this.signatureImg.nativeElement.width / this.scale,
-      height: this.signatureImg.nativeElement.height / this.scale
-    });
+    // const x = this.signatureImgX / this.scale;
+    // const y = page.getHeight() - (this.signatureImgY / this.scale) - (this.signatureImg.nativeElement.height / this.scale);
+    // console.log('pdf lib page coords:', x, y);
+    // page.drawImage(pngImage, {
+    //   x: x,
+    //   y: y,
+    //   width: this.signatureImg.nativeElement.width / this.scale,
+    //   height: this.signatureImg.nativeElement.height / this.scale
+    // });
 
     const signedPdf= await this.pdfDoc!.save();
 
