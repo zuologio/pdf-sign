@@ -162,7 +162,7 @@ export class PdfViewerComponent implements OnChanges, AfterViewInit {
     target.setAttribute('data-x', x.toString());
     target.setAttribute('data-y', y.toString());
 
-    console.log('dragging:', x, y);
+    // console.log('dragging:', x, y);
     this.signatureImgX = x;
     this.signatureImgY = y;
   }
