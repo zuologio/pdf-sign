@@ -171,7 +171,7 @@ export class PdfViewerComponent implements OnChanges {
   // }
 
   async loadPdf() {
-    this.pdfDoc = await PDFDocument.load(this.pdfData);
+    this.pdfDoc = await PDFDocument.load(this.pdfData, { ignoreEncryption: true });
 
     const canvas = this.pdfCanvas.nativeElement;
     const context = canvas.getContext('2d')!;
