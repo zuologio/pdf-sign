@@ -1,8 +1,9 @@
-import { I } from '@angular/cdk/keycodes';
-import { Component, Input } from '@angular/core';
+import { Component, inject, Input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { OverlayItem } from '../models/overlay-item.model';
+import { MatDialog } from '@angular/material/dialog';
+import { UploadOverlayItemDialog } from './upload-overlay-item.dialog';
 
 @Component({
   selector: 'app-actions',
@@ -16,7 +17,7 @@ import { OverlayItem } from '../models/overlay-item.model';
         <button type="button" mat-fab (click)="uploadItem()" style="margin-right: 20px;">
           <mat-icon>add</mat-icon>
         </button>
-        <button type="button" mat-fab (click)="addSignatureToPDF()">
+        <button type="button" mat-fab (click)="addOverlayItemsToPDF()">
           <mat-icon>download</mat-icon>
         </button>
     </div>
@@ -30,11 +31,15 @@ export class ActionsComponent {
   @Input() items: OverlayItem[] = [];
   @Input() scale: number = 1;
 
-  uploadItem() {
+  readonly dialog = inject(MatDialog);
 
+  uploadItem() {
+    this.dialog.open(UploadOverlayItemDialog, {
+      width: '250px'
+    });
   }
 
-  async addSignatureToPDF():Promise<void> {
+  async addOverlayItemsToPDF():Promise<void> {
     const page = this.pdfDoc!.getPage(0);
 
     console.log('pdf lib page: ', page.getHeight(), page.getWidth());
