@@ -1,12 +1,12 @@
-import { Component, ViewChild, ElementRef, Input, OnChanges, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, ElementRef, Input, OnChanges, inject } from '@angular/core';
 import * as pdfjsLib from 'pdfjs-dist';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PDFDocument } from 'pdf-lib';
-import interact from 'interactjs';
 import { OverlayImageComponent } from "./overlay-image.component";
+import { OverlayItemsService } from './overlay-items.service';
 
 @Component({
   selector: 'app-pdf-viewer',
@@ -39,7 +39,11 @@ import { OverlayImageComponent } from "./overlay-image.component";
             class="draggable-signature"
             style="top: 0px; left: 0px;"
           /> -->
-          <app-overlay-image></app-overlay-image>
+          @if(overlayItems$ | async; as items) {
+            @for(item of items; track item){
+              <app-overlay-image [item]="item"></app-overlay-image>
+            }
+          }
         </div>
         <!-- <div style="padding: 20px;">
           <button type="button" mat-fab (click)="addSignatureToPDF()">
@@ -51,49 +55,31 @@ import { OverlayImageComponent } from "./overlay-image.component";
   `,
   styles: [`  
     #pdf-canvas {
-      // margin: 20px;
-      // border: 10px solid #ccc;
-      // border-radius: 10px;
       position: relative;
       display: inline-block;
       background-color: #ccc;
     }
-
-    // #signatureImg {
-    //   border: 1px dashed #ccc;
-    // }
 
     canvas {
       display: block;
       width: 100%;
       height: auto;
     }
-
-    // .draggable-signature {
-    //   position: absolute;
-    //   cursor: grab; 
-    // }
-
-    // .draggable-signature:active {
-    //   cursor: grabbing;
-    //   opacity: 0.8; 
-    // }
   `]
 })
 export class PdfViewerComponent implements OnChanges {
   @Input() pdfData!: Uint8Array;
   @Input() pdfName!: string;
 
+  overlayItems$ = inject(OverlayItemsService).overlayItems;
+
   @ViewChild('pdfCanvas', { static: true }) pdfCanvas!: ElementRef<HTMLCanvasElement>;
-  //@ViewChild('signatureImg', { static: true }) signatureImg!: ElementRef<HTMLImageElement>;
 
   scale = 2;
   isLoading = false;
 
   canvasRect!: DOMRect;
   pdfDoc: PDFDocument | null = null;
-  // signatureImgX = 0;
-  // signatureImgY = 0;
 
   constructor() {
     (pdfjsLib as any).GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.mjs';

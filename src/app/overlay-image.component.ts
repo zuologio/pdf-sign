@@ -1,5 +1,7 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, Input, ViewChild } from '@angular/core';
 import interact from 'interactjs';
+import { OverlayItem } from '../models/overlay-item.model';
+import { OverlayItemsService } from './overlay-items.service';
 
 @Component({
   selector: 'app-overlay-image',
@@ -8,7 +10,7 @@ import interact from 'interactjs';
     <img
         id="signatureImg"
         #signatureImg
-        src="assets/signature.png"
+        [src]="item.base64Image"
       />
   `,
   styles: `
@@ -31,8 +33,10 @@ import interact from 'interactjs';
 })
 
 export class OverlayImageComponent implements AfterViewInit {
+  @Input() item!: OverlayItem;
   @ViewChild('signatureImg', { static: true }) signatureImg!: ElementRef<HTMLImageElement>;
 
+  overlayItemsService = inject(OverlayItemsService);
   signatureImgX = 0;
   signatureImgY = 0;
 
@@ -41,31 +45,8 @@ export class OverlayImageComponent implements AfterViewInit {
   ngAfterViewInit() {
     interact(this.signatureImg.nativeElement).resizable({
       edges: { left: true, right: true, bottom: true, top: true },
-      listeners: {
-          move(event) {
-          const { target } = event;
-          let x = (parseFloat(target.getAttribute('data-x')) || 0);
-          let y = (parseFloat(target.getAttribute('data-y')) || 0);
-
-          // Maintain aspect ratio
-          const aspectRatio = target.naturalWidth / target.naturalHeight;
-          const newWidth = event.rect.width;
-          const newHeight = newWidth / aspectRatio;
-
-          // Update the element's style
-          target.style.width = `${newWidth}px`;
-          target.style.height = `${newHeight}px`;
-
-          // Translate when resizing from top or left edges
-          x += event.deltaRect.left;
-          y += event.deltaRect.top;
-
-          target.style.transform = `translate(${x}px, ${y}px)`;
-
-          target.setAttribute('data-x', x.toString());
-          target.setAttribute('data-y', y.toString());
-        }
-      }, modifiers: [
+      listeners: { move: this.resizeListener.bind(this)}, 
+      modifiers: [
         // keep the edges inside the parent
         interact.modifiers.restrictEdges({
           outer: 'parent'
@@ -81,7 +62,7 @@ export class OverlayImageComponent implements AfterViewInit {
     });
 
     interact(this.elementRef.nativeElement).draggable({
-      listeners: { move: this.dragMoveListener.bind(this) },
+      listeners: { move: this.dragListener.bind(this) },
       inertia: true,
       modifiers: [
         interact.modifiers.restrictRect({
@@ -92,8 +73,36 @@ export class OverlayImageComponent implements AfterViewInit {
         });
   }
 
-  dragMoveListener(event: any) {
-    console.log('dragMoveListener:', event);
+  resizeListener(event: any) {
+    const { target } = event;
+    let x = (parseFloat(target.getAttribute('data-x')) || 0);
+    let y = (parseFloat(target.getAttribute('data-y')) || 0);
+
+    // Maintain aspect ratio
+    const aspectRatio = target.naturalWidth / target.naturalHeight;
+    const newWidth = event.rect.width;
+    const newHeight = newWidth / aspectRatio;
+
+    // Update the element's style
+    target.style.width = `${newWidth}px`;
+    target.style.height = `${newHeight}px`;
+
+    // Translate when resizing from top or left edges
+    x += event.deltaRect.left;
+    y += event.deltaRect.top;
+
+    target.style.transform = `translate(${x}px, ${y}px)`;
+
+    target.setAttribute('data-x', x.toString());
+    target.setAttribute('data-y', y.toString());
+
+    this.item.width = newWidth;
+    this.item.height = newHeight;
+    this.overlayItemsService.update(this.item);
+  }
+
+  dragListener(event: any) {
+    // console.log('dragMoveListener:', event);
     const target = event.target;
     const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
     const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
@@ -102,8 +111,12 @@ export class OverlayImageComponent implements AfterViewInit {
     target.setAttribute('data-x', x.toString());
     target.setAttribute('data-y', y.toString());
 
-    console.log('dragging:', x, y);
+    // console.log('dragging:', x, y);
     this.signatureImgX = x;
     this.signatureImgY = y;
+
+    this.item.x = x;
+    this.item.y = y;
+    this.overlayItemsService.update(this.item);
   }
 }

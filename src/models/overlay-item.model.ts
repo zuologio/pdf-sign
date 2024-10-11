@@ -1,5 +1,5 @@
 export interface OverlayItem {
-  //id: string;
+  id: string;
   type: 'text' | 'image' | 'shape';
   x: number;
   y: number;
@@ -7,5 +7,5 @@ export interface OverlayItem {
   height: number;
   // rotation: number;
   text?: string;
-  imageUrl?: string;
+  base64Image?: string;
 }
