@@ -35,7 +35,7 @@ export class ActionsComponent {
 
   uploadItem() {
     this.dialog.open(UploadOverlayItemDialog, {
-      width: '250px'
+      width: '500px'
     });
   }
 

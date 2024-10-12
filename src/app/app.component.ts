@@ -51,9 +51,7 @@ import { OverlayItem } from '../models/overlay-item.model';
               <mat-icon>upload</mat-icon> UPLOAD
             </button>
           }
-          
         </form>
-      
     </div>
 
     @if(pdfByteArray) {
