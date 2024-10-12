@@ -15,12 +15,12 @@ import { UploadFileComponent } from "./upload-file.component";
     UploadFileComponent
 ],
   template: `
-    <h2 mat-dialog-title>Upload file</h2>
+    <h2 mat-dialog-title>Upload image</h2>
     <mat-dialog-content>
       <app-upload-file
-        [inputLabel]="'Choose a file to upload'"
+        [inputLabel]="'Choose an image to upload'"
         [fileType]= "'image/*'"
-        (file)="selectedFile = $event"
+        (fileData)="selectedFile = $event"
        />
     </mat-dialog-content>
     <mat-dialog-actions>

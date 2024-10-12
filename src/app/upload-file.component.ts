@@ -49,6 +49,7 @@ import { MatInputModule } from '@angular/material/input';
     div {
       padding: 20px;
     }
+
     mat-form-field {
       width: 400px;
     }
@@ -62,7 +63,8 @@ import { MatInputModule } from '@angular/material/input';
 export class UploadFileComponent {
   @Input() inputLabel: string = 'Choose a file to upload';
   @Input() fileType: 'application/pdf' | 'image/*' = 'image/*';
-  @Output() file = new EventEmitter<Uint8Array>();
+  @Output() fileData = new EventEmitter<Uint8Array>();
+  @Output() fileName = new EventEmitter<string>();
   @ViewChild('fileInput') fileInput!: ElementRef;
 
   selectedFile: File | null = null;
@@ -84,7 +86,8 @@ export class UploadFileComponent {
       const reader = new FileReader();
       reader.onload = (event) => {
         const arrayBuffer = event.target?.result as ArrayBuffer;
-        this.file.emit(new Uint8Array(arrayBuffer));
+        this.fileData.emit(new Uint8Array(arrayBuffer));
+        this.fileName.emit(this.selectedFile!.name);
       };
       reader.readAsArrayBuffer(this.selectedFile);
     } else {

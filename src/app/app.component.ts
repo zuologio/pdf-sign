@@ -10,6 +10,7 @@ import { PdfViewerComponent } from "./pdf-viewer.component";
 import { PdfEditorComponent } from './pdf-editor.component';
 import { OverlayItemsService } from './overlay-items.service';
 import { OverlayItem } from '../models/overlay-item.model';
+import { UploadFileComponent } from "./upload-file.component";
 
 @Component({
   selector: 'app-root',
@@ -23,63 +24,32 @@ import { OverlayItem } from '../models/overlay-item.model';
     CommonModule,
     MatFormFieldModule,
     PdfViewerComponent,
-    PdfEditorComponent
+    PdfEditorComponent,
+    UploadFileComponent
 ],
   template: `
-  
-    <div style="display: flex; flex-direction: row; align-content: center; justify-content: center;">
-        <form>
-          <mat-form-field>
-            <mat-label>Choose a pdf file to sign</mat-label>
-            <input matInput type="text" [value]="selectedFile?.name" (click)="selectedFile === null && fileInput.click()">
-            @if (selectedFile) {
-              <button matSuffix mat-icon-button aria-label="Clear" (click)="onClear()">
-                <mat-icon>close</mat-icon>
-              </button>
-            }
-            
-            <input hidden (change)="onFileSelected($event)" #fileInput type="file" accept="application/pdf">
-            <!-- <mat-hint>Suggest how pdf upload works!</mat-hint> -->
-          </mat-form-field>
-          
-          @if (!selectedFile) {
-            <button type="button" mat-fab (click)="fileInput.click()">
-              <mat-icon>folder_open</mat-icon>
-            </button>
-          } @else {
-            <button type="button" mat-fab extended (click)="onUpload()">
-              <mat-icon>upload</mat-icon> UPLOAD
-            </button>
-          }
-        </form>
-    </div>
+    <app-upload-file
+        [inputLabel]="'Choose a pdf file to upload'"
+        [fileType]= "'application/pdf'"
+        (fileData)="pdfByteArray = $event"
+        (fileName)="pdfFileName = $event"
+       />
+    
 
     @if(pdfByteArray) {
       <app-pdf-viewer 
         [pdfData]="pdfByteArray" 
-        [pdfName]="selectedFile!.name">
+        [pdfName]="pdfFileName!">
       </app-pdf-viewer>  
       <!-- <app-pdf-editor [pdfData]="pdfByteArray"></app-pdf-editor> -->
     }
   `, 
-  styles: [`
-    div {
-      padding: 20px;
-    }
-    mat-form-field {
-      width: 400px;
-    }
-
-    button {
-      margin-left: 20px;
-    }
-  `]
 
 })
 export class AppComponent {
   @ViewChild('fileInput') fileInput!: ElementRef;
   
-  selectedFile: File | null = null;
+  pdfFileName: string | null = null;
   pdfByteArray: Uint8Array | null = null;
 
   overlayItemsService = inject(OverlayItemsService);
@@ -98,30 +68,5 @@ export class AppComponent {
     } as OverlayItem);
   }
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.selectedFile = input.files[0];
-    }
-  }
-
-  onClear(): void {
-    this.pdfByteArray = null;
-    this.selectedFile = null;
-    this.fileInput.nativeElement.value = '';
-  }
-
-  onUpload(): void {
-    if (this.selectedFile) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const arrayBuffer = event.target?.result as ArrayBuffer;
-        this.pdfByteArray = new Uint8Array(arrayBuffer);
-        // console.log('Byte array:', this.pdfByteArray);
-      };
-      reader.readAsArrayBuffer(this.selectedFile);
-    } else {
-      console.log('No file selected.');
-    }
-  }
+  
 }
