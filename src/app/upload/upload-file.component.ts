@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { UploadedFile } from '../../models/uploaded-file.model';
 
 @Component({
   selector: 'app-upload-file',
@@ -63,8 +64,7 @@ import { MatInputModule } from '@angular/material/input';
 export class UploadFileComponent {
   @Input() inputLabel: string = 'Choose a file to upload';
   @Input() fileType: 'application/pdf' | 'image/*' = 'image/*';
-  @Output() fileData = new EventEmitter<Uint8Array>();
-  @Output() fileName = new EventEmitter<string>();
+  @Output() uploadedFile = new EventEmitter<UploadedFile>();
   @ViewChild('fileInput') fileInput!: ElementRef;
 
   selectedFile: File | null = null;
@@ -86,8 +86,13 @@ export class UploadFileComponent {
       const reader = new FileReader();
       reader.onload = (event) => {
         const arrayBuffer = event.target?.result as ArrayBuffer;
-        this.fileData.emit(new Uint8Array(arrayBuffer));
-        this.fileName.emit(this.selectedFile!.name);
+
+        const uploadedFile = {
+          name: this.selectedFile!.name,
+          data: new Uint8Array(arrayBuffer),
+        } as UploadedFile;
+
+        this.uploadedFile.emit(uploadedFile);
       };
       reader.readAsArrayBuffer(this.selectedFile);
     } else {

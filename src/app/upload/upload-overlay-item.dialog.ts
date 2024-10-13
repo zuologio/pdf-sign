@@ -2,8 +2,9 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
 import { UploadFileComponent } from "./upload-file.component";
-import { OverlayItemsService } from './overlay-items.service';
-import { OverlayItem } from '../models/overlay-item.model';
+import { OverlayItemsService } from '../../services/overlay-items.service';
+import { OverlayItem } from '../../models/overlay-item.model';
+import { UploadedFile } from '../../models/uploaded-file.model';
 
 @Component({
   selector: 'app-upload-overlay-item',
@@ -22,7 +23,7 @@ import { OverlayItem } from '../models/overlay-item.model';
       <app-upload-file
         [inputLabel]="'Choose an image to upload'"
         [fileType]= "'image/*'"
-        (fileData)="getImageInfo($event)"
+        (uploadedFile)="getImageInfo($event)"
        />
     </mat-dialog-content>
     <mat-dialog-actions>
@@ -37,8 +38,8 @@ export class UploadOverlayItemDialog {
 
   overlayItemsService = inject(OverlayItemsService);
 
-  async getImageInfo(imageData: Uint8Array) {
-    const imageInfo = await this.extractImageInfo(imageData);
+  async getImageInfo(uploadedFile: UploadedFile) {
+    const imageInfo = await this.extractImageInfo(uploadedFile.data);
     const overlayItem = {
       id: '1', // TODO: generate unique id
       type: 'image',

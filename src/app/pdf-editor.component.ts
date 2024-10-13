@@ -8,7 +8,7 @@ import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
   imports:[PdfViewerComponent],
   template: `
     @if(editedPdfData) {
-      <app-pdf-viewer [pdfData]="editedPdfData"></app-pdf-viewer> 
+      <!-- <app-pdf-viewer [pdfData]="editedPdfData"></app-pdf-viewer>  -->
     }
   `
 })

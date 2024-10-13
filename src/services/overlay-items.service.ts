@@ -4,7 +4,6 @@ import { OverlayItem } from '../models/overlay-item.model';
 
 @Injectable({providedIn: 'root'})
 export class OverlayItemsService {
-    constructor() { }
  
     get overlayItems() {
         return this.#overlayItems.asObservable();
@@ -21,6 +20,10 @@ export class OverlayItemsService {
         const index = items.findIndex(item => item.id === overlayItem.id);
         items[index] = overlayItem;
         this.#overlayItems.next(items);
+    }
+
+    reset() {
+        this.#overlayItems.next([]);
     }
     
     #overlayItems = new BehaviorSubject<OverlayItem[]>([]);

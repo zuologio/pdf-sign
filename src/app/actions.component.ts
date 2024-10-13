@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { OverlayItem } from '../models/overlay-item.model';
 import { MatDialog } from '@angular/material/dialog';
-import { UploadOverlayItemDialog } from './upload-overlay-item.dialog';
+import { UploadOverlayItemDialog } from './upload/upload-overlay-item.dialog';
 
 @Component({
   selector: 'app-actions',

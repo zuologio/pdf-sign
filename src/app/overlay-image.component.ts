@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, inject, Input, ViewChild } from '@angular/core';
 import interact from 'interactjs';
 import { OverlayItem } from '../models/overlay-item.model';
-import { OverlayItemsService } from './overlay-items.service';
+import { OverlayItemsService } from '../services/overlay-items.service';
 
 @Component({
   selector: 'app-overlay-image',
