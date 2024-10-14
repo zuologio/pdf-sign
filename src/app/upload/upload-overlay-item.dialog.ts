@@ -42,7 +42,7 @@ import { UploadedFile } from '../../models/uploaded-file.model';
     </mat-dialog-content>
     <mat-dialog-actions>
       <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-flat-button mat-dialog-close cdkFocusInitial (click)="confirm()">Confirm</button>
+      <button mat-flat-button mat-dialog-close cdkFocusInitial [disabled]="overlayItem===null" (click)="confirm()">Confirm</button>
     </mat-dialog-actions>
 
   `

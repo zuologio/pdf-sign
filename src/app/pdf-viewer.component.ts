@@ -2,13 +2,12 @@ import { Component, ViewChild, ElementRef, inject, OnInit } from '@angular/core'
 import * as pdfjsLib from 'pdfjs-dist';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CommonModule } from '@angular/common';
-import { PDFDocument } from 'pdf-lib';
 import { OverlayImageComponent } from "./overlay-image.component";
 import { OverlayItemsService } from '../services/overlay-items.service';
 import { OverlayItem } from '../models/overlay-item.model';
 import { ActionsComponent } from "./actions.component";
 import { PdfService } from '../services/pdf.service';
-import { map, Observable, of, tap } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 import { UploadedFile } from '../models/uploaded-file.model';
 import { Router } from '@angular/router';
 
@@ -31,9 +30,8 @@ import { Router } from '@angular/router';
         @if(overlayItems$ | async; as items) {
           <app-actions 
             [items]="items" 
-            [pdfName]="pdfFile.name"
-            [scale]="scale"
-            [pdfDoc]="pdfDoc" />
+            [scale]="scale" 
+          />
         }
       }
         
@@ -68,7 +66,7 @@ import { Router } from '@angular/router';
 })
 export class PdfViewerComponent implements OnInit {
   overlayItems$ = inject(OverlayItemsService).overlayItems;
-  pdfFile$ = inject(PdfService).pdfFile;
+  pdfService = inject(PdfService);
 
   router = inject(Router);
   @ViewChild('pdfCanvas', { static: true }) pdfCanvas!: ElementRef<HTMLCanvasElement>;
@@ -78,8 +76,6 @@ export class PdfViewerComponent implements OnInit {
   items: OverlayItem[] = [];
 
   canvasRect!: DOMRect;
-  pdfDoc: PDFDocument | null = null;
-  pdfRef: any | null = null;
   uploadedFile$: Observable<UploadedFile | null> = of(null);
 
   constructor() {
@@ -87,30 +83,23 @@ export class PdfViewerComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.isLoading = true;
-
-    // this.pdfFile$.subscribe(pdfFile => {
-    //   this.loadPdf(pdfFile!.data);
-    // });   
+    this.isLoading = true; 
     
-    this.uploadedFile$ = this.pdfFile$.pipe(
+    this.uploadedFile$ = this.pdfService.pdfFile.pipe(
       tap(pdfFile => 
         pdfFile === null ? 
           this.router.navigate(['']) : 
-          this.loadPdf(pdfFile!.data)
+          this.loadPdf(structuredClone(pdfFile))
       ))
   }
 
-  async loadPdf(pdfData: Uint8Array) {
-    this.pdfDoc = await PDFDocument.load(pdfData, { ignoreEncryption: true });
-
+  async loadPdf(pdf: UploadedFile) {
     const canvas = this.pdfCanvas.nativeElement;
     const context = canvas.getContext('2d')!;
     // context.clearRect(0, 0, canvas.width, canvas.height)
 
-    pdfjsLib.getDocument({ data: pdfData }).promise.then((pdf: any) => {
-      console.log('pdf loaded');
-      this.pdfRef = pdf;
+    pdfjsLib.getDocument({ data: pdf.data }).promise.then((pdf: any) => {
+      // console.log('pdf loaded');
       pdf.getPage(1).then((page: any) => {
         
         const viewport = page.getViewport({ scale: this.scale }); // scale: 1.5 is sharper
@@ -126,6 +115,7 @@ export class PdfViewerComponent implements OnInit {
         page.render(renderContext).promise.then(() => {
           console.log('pdf rendered');
           this.isLoading = false;
+          
           // this.canvasRect = this.pdfCanvas.nativeElement.getBoundingClientRect();
           
           // console.log('canvas page:', this.canvasRect.height, this.canvasRect.width);
@@ -134,11 +124,4 @@ export class PdfViewerComponent implements OnInit {
     });
   }
 
-  // Pulizia nel caso di navigazione via dal componente
-  ngOnDestroy() {
-    if (this.pdfRef) {
-      this.pdfDoc = null;
-      this.pdfRef.destroy();  // Libera il worker e le risorse
-    }
-  }
 }
