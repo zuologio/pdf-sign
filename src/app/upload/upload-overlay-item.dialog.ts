@@ -23,8 +23,9 @@ import { UploadedFile } from '../../models/uploaded-file.model';
       <app-upload-file
         [inputLabel]="'Choose an image to upload'"
         [fileType]= "'image/*'"
+        [showUploadButtonText]="false"
         (uploadedFile)="getImageInfo($event)"
-       />
+      />
     </mat-dialog-content>
     <mat-dialog-actions>
       <button mat-button mat-dialog-close>Cancel</button>
@@ -41,7 +42,7 @@ export class UploadOverlayItemDialog {
   async getImageInfo(uploadedFile: UploadedFile) {
     const imageInfo = await this.extractImageInfo(uploadedFile.data);
     const overlayItem = {
-      id: '1', // TODO: generate unique id
+      id: crypto.randomUUID(), 
       type: 'image',
       x: 0,
       y: 0,
@@ -55,7 +56,7 @@ export class UploadOverlayItemDialog {
     console.log(overlayItem);
   }
 
-   async extractImageInfo(uint8Array: Uint8Array): Promise<{ base64: string, width: number, height: number }> {
+  async extractImageInfo(uint8Array: Uint8Array): Promise<{ base64: string, width: number, height: number }> {
     return new Promise((resolve, reject) => {
       const blob = new Blob([uint8Array]);
       const reader = new FileReader();

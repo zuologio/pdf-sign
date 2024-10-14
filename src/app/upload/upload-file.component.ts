@@ -39,8 +39,8 @@ import { UploadedFile } from '../../models/uploaded-file.model';
             <mat-icon>folder_open</mat-icon>
           </button>
         } @else {
-          <button type="button" mat-fab extended (click)="onUpload()">
-            <mat-icon>upload</mat-icon> UPLOAD
+          <button type="button" mat-fab [extended]="showUploadButtonText" (click)="onUpload()">
+            <mat-icon>upload</mat-icon> <span *ngIf="showUploadButtonText">UPLOAD</span>
           </button>
         }
       </form>
@@ -52,7 +52,7 @@ import { UploadedFile } from '../../models/uploaded-file.model';
     }
 
     mat-form-field {
-      width: 400px;
+      width: 380px;
     }
 
     button {
@@ -64,6 +64,7 @@ import { UploadedFile } from '../../models/uploaded-file.model';
 export class UploadFileComponent {
   @Input() inputLabel: string = 'Choose a file to upload';
   @Input() fileType: 'application/pdf' | 'image/*' = 'image/*';
+  @Input() showUploadButtonText: boolean = true;
   @Output() uploadedFile = new EventEmitter<UploadedFile>();
   @ViewChild('fileInput') fileInput!: ElementRef;
 
