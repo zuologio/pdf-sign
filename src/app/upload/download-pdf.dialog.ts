@@ -49,12 +49,14 @@ export class DownloadPdfComponent implements OnInit {
       // console.log('pdf lib page: ', page.getHeight(), page.getWidth());
   
       this.items.forEach(async i=> {      
-        const pngImage = await pdfDoc!.embedPng(i.base64Image!);
+        const image = i.mimeType === 'jpeg' ? 
+          await pdfDoc!.embedJpg(i.base64Image!) : 
+          await pdfDoc!.embedPng(i.base64Image!);
   
         const x = i.x / this.scale;
         const y = page.getHeight() - (i.y / this.scale) - (i.height / this.scale);
-        console.log('pdf lib page coords:', x, y);
-        page.drawImage(pngImage, {
+        // console.log('pdf lib page coords:', x, y);
+        page.drawImage(image, {
           x: x,
           y: y,
           width: i.width / this.scale,
@@ -63,17 +65,14 @@ export class DownloadPdfComponent implements OnInit {
       });
   
       const signedPdf= await pdfDoc!.save();
-      this.onDownload(signedPdf, pdf.name);
-    }
-  
-    onDownload(pdfBytes: Uint8Array, filename: string) {
-        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        window.URL.revokeObjectURL(url);  
-        this.dialog.closeAll();
+      
+      const blob = new Blob([signedPdf], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pdf.name;
+      a.click();
+      window.URL.revokeObjectURL(url);  
+      this.dialog.closeAll();
     }
 }

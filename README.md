@@ -11,3 +11,5 @@
 - assign items to specific pages
 
 - documento banca is somehow encrypted and it needs to be decrypted before signing (?)
+
+- add notifications

@@ -64,13 +64,19 @@ export class UploadOverlayItemDialog {
         width: imageInfo.width,
         height: imageInfo.height,
         base64Image: imageInfo.base64,
+        mimeType: imageInfo.mimeType
       } as OverlayItem;
+
+      if(this.overlayItem.mimeType === 'unknown') {
+        this.optimize();
+      }
     } else {
       this.overlayItem = null;
     }
   }
 
-  async extractImageInfo(uint8Array: Uint8Array): Promise<{ base64: string, width: number, height: number }> {
+  async extractImageInfo(uint8Array: Uint8Array): Promise<
+    { base64: string, width: number, height: number, mimeType: string }> {
     return new Promise((resolve, reject) => {
       const blob = new Blob([uint8Array]);
       const reader = new FileReader();
@@ -90,7 +96,7 @@ export class UploadOverlayItemDialog {
           // Rilascia l'URL oggetto
           URL.revokeObjectURL(url);
   
-          resolve({ base64: base64data, width, height });
+          resolve({ base64: base64data, width, height, mimeType: this.getMimeType(uint8Array) });
         };
   
         img.onerror = (error) => {
@@ -108,6 +114,18 @@ export class UploadOverlayItemDialog {
   
       reader.readAsDataURL(blob);
     });
+  }
+
+  getMimeType(data: Uint8Array): 'jpeg' | 'png' | 'unknown' {
+    const header = Array.from(data.subarray(0, 4)).map(byte => byte.toString(16).padStart(2, '0')).join(' ');
+
+    if (header.startsWith('ff d8 ff')) {
+      return 'jpeg';
+    } else if (header.startsWith('89 50 4e 47')) {
+      return 'png';
+    } else {
+      return 'unknown';
+    }
   }
 
   optimize() {
@@ -141,6 +159,7 @@ export class UploadOverlayItemDialog {
         const pngDataUrl = canvas.toDataURL('image/png');
         console.log(pngDataUrl); // Qui puoi usare l'immagine PNG
         this.overlayItem!.base64Image = pngDataUrl;
+        this.overlayItem!.mimeType = 'png';
       }
     };
   }
