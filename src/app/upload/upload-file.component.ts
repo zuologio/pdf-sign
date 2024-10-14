@@ -19,7 +19,6 @@ import { UploadedFile } from '../../models/uploaded-file.model';
     MatFormFieldModule,
   ],
   template: `
-    <div style="display: flex; flex-direction: row; align-content: center; justify-content: center;">
       <form>
         <mat-form-field>
           <mat-label>{{inputLabel}}</mat-label>
@@ -44,7 +43,6 @@ import { UploadedFile } from '../../models/uploaded-file.model';
           </button>
         }
       </form>
-    </div>
   `,
   styles: [`
     div {
@@ -65,7 +63,7 @@ export class UploadFileComponent {
   @Input() inputLabel: string = 'Choose a file to upload';
   @Input() fileType: 'application/pdf' | 'image/*' = 'image/*';
   @Input() showUploadButtonText: boolean = true;
-  @Output() uploadedFile = new EventEmitter<UploadedFile>();
+  @Output() uploadedFile = new EventEmitter<UploadedFile | null>();
   @ViewChild('fileInput') fileInput!: ElementRef;
 
   selectedFile: File | null = null;
@@ -73,6 +71,7 @@ export class UploadFileComponent {
   onClear(): void {
     this.selectedFile = null;
     this.fileInput.nativeElement.value = '';
+    this.uploadedFile.emit(null);
   }
 
   onFileSelected(event: Event): void {

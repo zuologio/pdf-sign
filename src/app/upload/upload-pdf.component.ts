@@ -13,13 +13,23 @@ import { OverlayItemsService } from '../../services/overlay-items.service';
     UploadFileComponent
 ],
   template: `
-    <app-upload-file
-        [inputLabel]="'Choose a pdf file to upload'"
-        [fileType]= "'application/pdf'"
-        (uploadedFile)="onFileUploaded($event)"
-       />
+    <div class="container">
+      <app-upload-file
+          [inputLabel]="'Choose a pdf file to upload'"
+          [fileType]= "'application/pdf'"
+          (uploadedFile)="onFileUploaded($event)"
+        />
+    </div>
   `, 
-
+  styles: [`
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: calc(100vh - 64px); /* Full viewport height */
+    }
+  `]
 })
 export class UploadPdfComponent {
   @ViewChild('fileInput') fileInput!: ElementRef;
@@ -31,10 +41,12 @@ export class UploadPdfComponent {
   overlayItemsService = inject(OverlayItemsService);
   router = inject(Router)
 
-  onFileUploaded(uploadedFile: UploadedFile) {
-    this.pdfService.pdfFile = uploadedFile;
-    this.overlayItemsService.reset();
-    this.router.navigate(['/pdf']);
+  onFileUploaded(uploadedFile: UploadedFile | null) {
+    if (uploadedFile) {
+      this.pdfService.pdfFile = uploadedFile;
+      this.overlayItemsService.reset();
+      this.router.navigate(['/pdf']);
+    }
   }
   
 }

@@ -18,18 +18,31 @@ import { UploadedFile } from '../../models/uploaded-file.model';
     UploadFileComponent
 ],
   template: `
-    <h2 mat-dialog-title>Upload image</h2>
+    <h2 mat-dialog-title>Add image</h2>
     <mat-dialog-content>
-      <app-upload-file
-        [inputLabel]="'Choose an image to upload'"
-        [fileType]= "'image/*'"
-        [showUploadButtonText]="false"
-        (uploadedFile)="getImageInfo($event)"
-      />
+      <div style="display: flex; flex-direction: column;">
+        <app-upload-file
+          [inputLabel]="'Choose an image to upload'"
+          [fileType]= "'image/*'"
+          [showUploadButtonText]="false"
+          (uploadedFile)="getImageInfo($event)"
+        />
+
+        @if(overlayItem) {
+          <div style="display: flex; justify-content: space-between;">
+            <img [src]="overlayItem.base64Image" style="height: 100px;" />
+            <div>
+              <p>Width: {{overlayItem.width}}</p>
+              <p>Height: {{overlayItem.height}}</p>
+              <button mat-button (click)="optimize()">Optimize</button>
+            </div>
+          </div>
+        }
+      </div>
     </mat-dialog-content>
     <mat-dialog-actions>
       <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-button mat-dialog-close cdkFocusInitial>Confirm</button>
+      <button mat-flat-button mat-dialog-close cdkFocusInitial (click)="confirm()">Confirm</button>
     </mat-dialog-actions>
 
   `
@@ -38,22 +51,23 @@ import { UploadedFile } from '../../models/uploaded-file.model';
 export class UploadOverlayItemDialog {
 
   overlayItemsService = inject(OverlayItemsService);
+  overlayItem: OverlayItem | null = null;
 
-  async getImageInfo(uploadedFile: UploadedFile) {
-    const imageInfo = await this.extractImageInfo(uploadedFile.data);
-    const overlayItem = {
-      id: crypto.randomUUID(), 
-      type: 'image',
-      x: 0,
-      y: 0,
-      width: imageInfo.width,
-      height: imageInfo.height,
-      base64Image: imageInfo.base64,
-    } as OverlayItem;
-
-    this.overlayItemsService.add(overlayItem);
-
-    console.log(overlayItem);
+  async getImageInfo(uploadedFile: UploadedFile | null) {
+    if(uploadedFile) {
+      const imageInfo = await this.extractImageInfo(uploadedFile.data);
+      this.overlayItem = {
+        id: crypto.randomUUID(), 
+        type: 'image',
+        x: 0,
+        y: 0,
+        width: imageInfo.width,
+        height: imageInfo.height,
+        base64Image: imageInfo.base64,
+      } as OverlayItem;
+    } else {
+      this.overlayItem = null;
+    }
   }
 
   async extractImageInfo(uint8Array: Uint8Array): Promise<{ base64: string, width: number, height: number }> {
@@ -94,5 +108,46 @@ export class UploadOverlayItemDialog {
   
       reader.readAsDataURL(blob);
     });
+  }
+
+  optimize() {
+    const img = new Image();
+    img.src = this.overlayItem!.base64Image!;
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        // Rimuovi il bianco
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const red = data[i];
+          const green = data[i + 1];
+          const blue = data[i + 2];
+
+          // Se il pixel è bianco (o quasi), rendilo trasparente
+          if (red > 240 && green > 240 && blue > 240) {
+            data[i + 3] = 0; // Imposta l'alpha a 0 (trasparente)
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+
+        // Converte il canvas in PNG
+        const pngDataUrl = canvas.toDataURL('image/png');
+        console.log(pngDataUrl); // Qui puoi usare l'immagine PNG
+        this.overlayItem!.base64Image = pngDataUrl;
+      }
+    };
+  }
+
+  confirm() {
+    if (this.overlayItem) {
+      this.overlayItemsService.add(this.overlayItem);
+    }
   }
 }
