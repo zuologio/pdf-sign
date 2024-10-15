@@ -15,5 +15,10 @@ export class PdfService {
         this.#pdfFile.next(value);
     }
 
+    get scale(): number {
+        return this.#scale;
+    }
+
     #pdfFile = new BehaviorSubject<UploadedFile | null>(null);
+    #scale = 2; // fixed scale for now
 }

@@ -24,9 +24,8 @@ import { UploadedFile } from '../../models/uploaded-file.model';
 
 export class DownloadPdfComponent implements OnInit {
   items: OverlayItem[];
-  scale: number;
 
-  pdfFile$ = inject(PdfService).pdfFile;
+  pdfservice = inject(PdfService);
   uploadedFile$: Observable<UploadedFile | null> = of(null);
 
   constructor(
@@ -34,11 +33,10 @@ export class DownloadPdfComponent implements OnInit {
       private dialog: MatDialog
     ) {
     this.items = data.items;
-    this.scale = data.scale;
   }
 
   ngOnInit(): void {
-    this.uploadedFile$ = this.pdfFile$.pipe(
+    this.uploadedFile$ = this.pdfservice.pdfFile.pipe(
       tap(pdfFile => this.downloadPdf(pdfFile!)))
   }
 
@@ -53,14 +51,14 @@ export class DownloadPdfComponent implements OnInit {
           await pdfDoc!.embedJpg(i.base64Image!) : 
           await pdfDoc!.embedPng(i.base64Image!);
   
-        const x = i.x / this.scale;
-        const y = page.getHeight() - (i.y / this.scale) - (i.height / this.scale);
+        const x = i.x / this.pdfservice.scale;
+        const y = page.getHeight() - (i.y / this.pdfservice.scale) - (i.height / this.pdfservice.scale);
         // console.log('pdf lib page coords:', x, y);
         page.drawImage(image, {
           x: x,
           y: y,
-          width: i.width / this.scale,
-          height: i.height / this.scale
+          width: i.width / this.pdfservice.scale,
+          height: i.height / this.pdfservice.scale
         });
       });
   

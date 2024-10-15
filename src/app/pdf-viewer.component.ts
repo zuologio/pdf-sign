@@ -30,7 +30,6 @@ import { Router } from '@angular/router';
         @if(overlayItems$ | async; as items) {
           <app-actions 
             [items]="items" 
-            [scale]="scale" 
           />
         }
       }
@@ -71,7 +70,6 @@ export class PdfViewerComponent implements OnInit {
   router = inject(Router);
   @ViewChild('pdfCanvas', { static: true }) pdfCanvas!: ElementRef<HTMLCanvasElement>;
 
-  scale = 2;
   isLoading = false;
   items: OverlayItem[] = [];
 
@@ -102,7 +100,7 @@ export class PdfViewerComponent implements OnInit {
       // console.log('pdf loaded');
       pdf.getPage(1).then((page: any) => {
         
-        const viewport = page.getViewport({ scale: this.scale }); // scale: 1.5 is sharper
+        const viewport = page.getViewport({ scale: this.pdfService.scale });
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
