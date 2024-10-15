@@ -27,11 +27,7 @@ import { Router } from '@angular/router';
       }
       
       @if(uploadedFile$ | async; as pdfFile) {
-        @if(overlayItems$ | async; as items) {
-          <app-actions 
-            [items]="items" 
-          />
-        }
+          <app-actions />
       }
         
         

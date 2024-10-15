@@ -26,8 +26,6 @@ import { DownloadPdfComponent } from './upload/download-pdf.dialog';
 })
 
 export class ActionsComponent {
-  @Input() items: OverlayItem[] = [];
-
   readonly dialog = inject(MatDialog);
 
   uploadItem() {
@@ -40,9 +38,6 @@ export class ActionsComponent {
   downloadPdf() {
     this.dialog.open(DownloadPdfComponent, {
       width: '504px',
-      data: { 
-        items: this.items
-      }
     });
   }
 }
