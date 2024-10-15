@@ -2,16 +2,27 @@ import { AfterViewInit, Component, ElementRef, inject, Input, ViewChild } from '
 import interact from 'interactjs';
 import { OverlayItem } from '../models/overlay-item.model';
 import { OverlayItemsService } from '../services/overlay-items.service';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-overlay-image',
   standalone: true,
+  imports: [
+    MatButtonModule,
+    MatIconModule 
+  ],
   template: `
+  <div class="overlay-container">
     <img
         id="signatureImg"
         #signatureImg
         [src]="item.base64Image"
-      />
+    />
+    <button mat-mini-fab aria-label="remove" class="remove-button" (click)="remove()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
   `,
   styles: `
     :host {
@@ -28,6 +39,21 @@ import { OverlayItemsService } from '../services/overlay-items.service';
         cursor: grabbing;
         opacity: 0.8; 
       }  
+
+      .overlay-container {
+        position: relative;
+      }
+
+      .remove-button {
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        display: none;
+      }
+
+      .overlay-container:hover .remove-button {
+        display: block;
+      }
     }
   `
 })
@@ -111,12 +137,16 @@ export class OverlayImageComponent implements AfterViewInit {
     target.setAttribute('data-x', x.toString());
     target.setAttribute('data-y', y.toString());
 
-    // console.log('dragging:', x, y);
+    console.log('dragging:', x, y);
     this.signatureImgX = x;
     this.signatureImgY = y;
 
     this.item.x = x;
     this.item.y = y;
     this.overlayItemsService.update(this.item);
+  }
+
+  remove() {
+    this.overlayItemsService.remove(this.item.id);
   }
 }

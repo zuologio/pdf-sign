@@ -6,12 +6,12 @@ import { UploadedFile } from '../models/uploaded-file.model';
 export class PdfService {
 
     get pdfFile(): Observable<UploadedFile | null> {
-        console.log('GET: ', this.#pdfFile.value)
+        // console.log('GET: ', this.#pdfFile.value)
         return this.#pdfFile.asObservable();
     }
 
     set pdfFile(value: UploadedFile | null) {
-        console.log('SET: ', value);
+        // console.log('SET: ', value);
         this.#pdfFile.next(value);
     }
 

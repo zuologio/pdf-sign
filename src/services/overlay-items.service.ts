@@ -15,6 +15,13 @@ export class OverlayItemsService {
         this.#overlayItems.next(items);
     }
 
+    remove(id: string) {
+        const items = this.#overlayItems.value;
+        const index = items.findIndex(item => item.id === id);
+        items.splice(index, 1);
+        this.#overlayItems.next(items);
+    }
+
     update(overlayItem: OverlayItem) {
         const items = this.#overlayItems.value;
         const index = items.findIndex(item => item.id === overlayItem.id);

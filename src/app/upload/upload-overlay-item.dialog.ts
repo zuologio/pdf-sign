@@ -41,8 +41,8 @@ import { UploadedFile } from '../../models/uploaded-file.model';
       </div>
     </mat-dialog-content>
     <mat-dialog-actions>
-      <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-flat-button mat-dialog-close cdkFocusInitial [disabled]="overlayItem===null" (click)="confirm()">Confirm</button>
+      <button mat-button mat-dialog-close cdkFocusInitial>Cancel</button>
+      <button mat-flat-button mat-dialog-close [disabled]="overlayItem===null" (click)="confirm()">Confirm</button>
     </mat-dialog-actions>
 
   `
@@ -157,7 +157,7 @@ export class UploadOverlayItemDialog {
 
         // Converte il canvas in PNG
         const pngDataUrl = canvas.toDataURL('image/png');
-        console.log(pngDataUrl); // Qui puoi usare l'immagine PNG
+        // console.log(pngDataUrl); // Qui puoi usare l'immagine PNG
         this.overlayItem!.base64Image = pngDataUrl;
         this.overlayItem!.mimeType = 'png';
       }

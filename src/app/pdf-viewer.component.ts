@@ -106,14 +106,14 @@ export class PdfViewerComponent implements OnInit {
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        console.log('pdf page:', viewport.height, viewport.width);
+        // console.log('pdf page:', viewport.height, viewport.width);
 
         const renderContext = {
           canvasContext: context,
           viewport: viewport
         };
         page.render(renderContext).promise.then(() => {
-          console.log('pdf rendered');
+          // console.log('pdf rendered');
           this.isLoading = false;
           
           // this.canvasRect = this.pdfCanvas.nativeElement.getBoundingClientRect();

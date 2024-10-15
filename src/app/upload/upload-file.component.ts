@@ -96,7 +96,7 @@ export class UploadFileComponent {
       };
       reader.readAsArrayBuffer(this.selectedFile);
     } else {
-      console.log('No file selected.');
+      // console.log('No file selected.');
     }
   }
 }
