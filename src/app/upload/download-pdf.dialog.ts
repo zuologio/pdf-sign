@@ -50,8 +50,10 @@ export class DownloadPdfComponent implements OnInit {
         await pdfDoc!.embedJpg(i.base64Image!) : 
         await pdfDoc!.embedPng(i.base64Image!);
 
-      const x = i.x / this.pdfservice.scale;
-      const y = page.getHeight() - (i.y / this.pdfservice.scale) - (i.height / this.pdfservice.scale);
+      //const x = (i.x-60) / this.pdfservice.scale;
+      const x = (i.x) / this.pdfservice.scale;
+      //const y = (page.getHeight() - ((i.y-160) / this.pdfservice.scale) - (i.height / this.pdfservice.scale));
+      const y = (page.getHeight() - ((i.y) / this.pdfservice.scale) - (i.height / this.pdfservice.scale));
       // console.log('pdf lib page coords:', x, y);
       page.drawImage(image, {
         x: x,

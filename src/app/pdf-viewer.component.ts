@@ -25,21 +25,20 @@ import { Router } from '@angular/router';
       @if(isLoading) {
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       }
-      
-      @if(uploadedFile$ | async; as pdfFile) {
-          <app-actions />
-      }
-        
-        
       <div style="display: flex; flex-direction: row">
         <div id="pdf-canvas">
-          <canvas #pdfCanvas></canvas>
-
-          @if(overlayItems$ | async; as items) {
-            @for(item of items; track item) {
-              <app-overlay-image [item]="item" />
-            }
+          @if(uploadedFile$ | async; as pdfFile) {
+            <app-actions style="position: sticky; top: 0; float: right;" />
           }
+          <div>
+            <canvas #pdfCanvas></canvas>
+
+            @if(overlayItems$ | async; as items) {
+              @for(item of items; track item) {
+                <app-overlay-image [item]="item" />
+              }
+            }
+          </div>
         </div>    
       </div>
     
@@ -49,6 +48,7 @@ import { Router } from '@angular/router';
     #pdf-canvas {
       position: relative;
       display: inline-block;
+      width: 100%;
       background-color: #ccc;
     }
 
@@ -100,7 +100,7 @@ export class PdfViewerComponent implements OnInit {
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        // console.log('pdf page:', viewport.height, viewport.width);
+        console.log('pdf page:', viewport.height, viewport.width);
 
         const renderContext = {
           canvasContext: context,

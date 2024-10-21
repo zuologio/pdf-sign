@@ -29,6 +29,7 @@ import { MatIconModule } from '@angular/material/icon';
       position: absolute;
       top: 0px; 
       left: 0px;
+      z-index: 1000;
       cursor: grab; 
 
       #signatureImg {

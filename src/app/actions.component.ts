@@ -1,7 +1,6 @@
 import { Component, inject, Input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { OverlayItem } from '../models/overlay-item.model';
 import { MatDialog } from '@angular/material/dialog';
 import { UploadOverlayItemDialog } from './upload/upload-overlay-item.dialog';
 import { DownloadPdfComponent } from './upload/download-pdf.dialog';
