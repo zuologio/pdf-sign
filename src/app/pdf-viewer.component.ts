@@ -26,11 +26,11 @@ import { Router } from '@angular/router';
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       }
       <div style="display: flex; flex-direction: row">
+        @if(uploadedFile$ | async; as pdfFile) {
+          <app-actions style="position: sticky; top: 0; float: right;" />
+        }
         <div id="pdf-canvas">
-          @if(uploadedFile$ | async; as pdfFile) {
-            <app-actions style="position: sticky; top: 0; float: right;" />
-          }
-          <div>
+          <div style="background-color: aqua; height: 1682px; width:1192px">
             <canvas #pdfCanvas></canvas>
 
             @if(overlayItems$ | async; as items) {

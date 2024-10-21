@@ -20,5 +20,5 @@ export class PdfService {
     }
 
     #pdfFile = new BehaviorSubject<UploadedFile | null>(null);
-    #scale = 1; // fixed scale for now
+    #scale = 2; // fixed scale for now
 }
