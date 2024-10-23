@@ -21,16 +21,17 @@ import { Router } from '@angular/router';
     ActionsComponent
 ],
   template: `
-    <div style="display: flex; flex-direction: column; align-items: center;">
+    <!-- <div style="display: flex; flex-direction: column; align-items: center;"> -->
       @if(isLoading) {
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       }
-      <div style="display: flex; flex-direction: row">
-        @if(uploadedFile$ | async; as pdfFile) {
-          <app-actions style="position: sticky; top: 0; float: right;" />
+       @if(uploadedFile$ | async; as pdfFile) {
+          <app-actions />
         }
-        <div id="pdf-canvas">
-          <div style="background-color: aqua; height: 1682px; width:1192px">
+      
+       
+        <!-- <div id="pdf-canvas"> -->
+          <!-- <div style="height: 1682px; width:1192px"> -->
             <canvas #pdfCanvas></canvas>
 
             @if(overlayItems$ | async; as items) {
@@ -38,11 +39,11 @@ import { Router } from '@angular/router';
                 <app-overlay-image [item]="item" />
               }
             }
-          </div>
-        </div>    
-      </div>
+          <!-- </div> -->
+        <!-- </div>     -->
+      
     
-    </div>
+    <!-- </div> -->
   `,
   styles: [`  
     #pdf-canvas {
@@ -57,6 +58,7 @@ import { Router } from '@angular/router';
       width: 100%;
       height: auto;
     }
+
   `]
 })
 export class PdfViewerComponent implements OnInit {

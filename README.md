@@ -16,4 +16,4 @@
 - upload to vercel in order to test on mobile
 
 ## INVESTIGATIONS
-- documento banca is somehow encrypted and it needs to be decrypted before signing (?)
+- documento banca is somehow encrypted and it needs to be decrypted before signing (?)    
