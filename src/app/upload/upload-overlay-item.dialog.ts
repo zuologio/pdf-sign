@@ -52,14 +52,22 @@ export class UploadOverlayItemDialog {
   overlayItemsService = inject(OverlayItemsService);
   overlayItem: OverlayItem | null = null;
 
+  getViewportWidth(): number {
+    return window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+  }
+
+  getViewportHeight(): number {
+    return window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+  }
+
   async getImageInfo(uploadedFile: UploadedFile | null) {
     if(uploadedFile) {
       const imageInfo = await this.extractImageInfo(uploadedFile.data);
       this.overlayItem = {
         id: crypto.randomUUID(), 
         type: 'image',
-        x: 0,
-        y: 0,
+        x: this.getViewportWidth() / 2 - imageInfo.width / 2,
+        y: this.getViewportHeight() / 2 - imageInfo.height / 2,
         width: imageInfo.width,
         height: imageInfo.height,
         base64Image: imageInfo.base64,

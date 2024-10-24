@@ -31,7 +31,7 @@ import { Router } from '@angular/router';
       
        
         <!-- <div id="pdf-canvas"> -->
-          <!-- <div style="height: 1682px; width:1192px"> -->
+          <div>
             <canvas #pdfCanvas></canvas>
 
             @if(overlayItems$ | async; as items) {
@@ -39,7 +39,7 @@ import { Router } from '@angular/router';
                 <app-overlay-image [item]="item" />
               }
             }
-          <!-- </div> -->
+          </div>
         <!-- </div>     -->
       
     

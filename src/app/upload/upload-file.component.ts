@@ -20,7 +20,8 @@ import { UploadedFile } from '../../models/uploaded-file.model';
   ],
   template: `
       <form>
-        <mat-form-field [style.width.vw]="fullpage ? '90': '60'">
+        <div style="display: flex;">
+        <mat-form-field [ngStyle]="fullpage ? {'width': '90vw'} : {'flex-grow': 1}">
           <mat-label>{{inputLabel}}</mat-label>
           <input matInput type="text" [value]="selectedFile?.name" (click)="selectedFile === null && fileInput.click()">
           @if (selectedFile) {
@@ -42,6 +43,7 @@ import { UploadedFile } from '../../models/uploaded-file.model';
             <mat-icon>upload</mat-icon> <span *ngIf="fullpage">UPLOAD</span>
           </button>
         }
+        </div>
       </form>
   `,
   styles: [`

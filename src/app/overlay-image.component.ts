@@ -71,6 +71,8 @@ export class OverlayImageComponent implements AfterViewInit {
   constructor(private elementRef: ElementRef) {}
 
   ngAfterViewInit() {
+    this.setPositionAndSize();
+
     interact(this.signatureImg.nativeElement).resizable({
       edges: { left: true, right: true, bottom: true, top: true },
       listeners: { move: this.resizeListener.bind(this)}, 
@@ -105,6 +107,15 @@ export class OverlayImageComponent implements AfterViewInit {
             })
           ]
         });
+  }
+
+  setPositionAndSize() {
+    const hostElement = this.elementRef.nativeElement;
+    hostElement.style.width = `${this.item.width}px`;
+    hostElement.style.height = `${this.item.height}px`;
+    hostElement.style.transform = `translate(${this.item.x}px, ${this.item.y}px)`;
+    hostElement.setAttribute('data-x', this.item.x.toString());
+    hostElement.setAttribute('data-y', this.item.y.toString());
   }
 
   resizeListener(event: any) {
