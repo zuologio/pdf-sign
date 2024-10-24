@@ -20,7 +20,7 @@ import { UploadedFile } from '../../models/uploaded-file.model';
   ],
   template: `
       <form>
-        <mat-form-field>
+        <mat-form-field [style.width.vw]="fullpage ? '90': '60'">
           <mat-label>{{inputLabel}}</mat-label>
           <input matInput type="text" [value]="selectedFile?.name" (click)="selectedFile === null && fileInput.click()">
           @if (selectedFile) {
@@ -34,12 +34,12 @@ import { UploadedFile } from '../../models/uploaded-file.model';
         </mat-form-field>
         
         @if (!selectedFile) {
-          <button type="button" mat-fab (click)="fileInput.click()">
+          <button [ngClass]="fullpage ? 'fullpage': ''" type="button" mat-fab (click)="fileInput.click()">
             <mat-icon>folder_open</mat-icon>
           </button>
         } @else {
-          <button type="button" mat-fab [extended]="showUploadButtonText" (click)="onUpload()">
-            <mat-icon>upload</mat-icon> <span *ngIf="showUploadButtonText">UPLOAD</span>
+          <button [ngClass]="fullpage ? 'fullpage': ''" type="button" mat-fab [extended]="fullpage" (click)="onUpload()">
+            <mat-icon>upload</mat-icon> <span *ngIf="fullpage">UPLOAD</span>
           </button>
         }
       </form>
@@ -49,20 +49,23 @@ import { UploadedFile } from '../../models/uploaded-file.model';
       padding: 20px;
     }
 
-    mat-form-field {
-      width: 380px;
-    }
-
     button {
       margin-left: 20px;
+    }
+
+    .fullpage {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
     }
   `]
 })
 
 export class UploadFileComponent {
+  @Input() fullpage: boolean = false;
   @Input() inputLabel: string = 'Choose a file to upload';
   @Input() fileType: 'application/pdf' | 'image/*' = 'image/*';
-  @Input() showUploadButtonText: boolean = true;
   @Output() uploadedFile = new EventEmitter<UploadedFile | null>();
   @ViewChild('fileInput') fileInput!: ElementRef;
 

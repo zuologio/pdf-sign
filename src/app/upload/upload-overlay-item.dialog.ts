@@ -24,7 +24,6 @@ import { UploadedFile } from '../../models/uploaded-file.model';
         <app-upload-file
           [inputLabel]="'Choose an image to upload'"
           [fileType]= "'image/*'"
-          [showUploadButtonText]="false"
           (uploadedFile)="getImageInfo($event)"
         />
 

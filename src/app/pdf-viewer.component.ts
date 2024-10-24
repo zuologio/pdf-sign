@@ -54,6 +54,7 @@ import { Router } from '@angular/router';
     }
 
     canvas {
+      pointer-events: none;
       display: block;
       width: 100%;
       height: auto;

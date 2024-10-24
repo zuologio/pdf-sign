@@ -26,6 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
   `,
   styles: `
     :host {
+      pointer-events: auto;
       position: absolute;
       top: 0px; 
       left: 0px;
@@ -89,7 +90,13 @@ export class OverlayImageComponent implements AfterViewInit {
     });
 
     interact(this.elementRef.nativeElement).draggable({
-      listeners: { move: this.dragListener.bind(this) },
+      listeners: { 
+        start(event) {
+          event.preventDefault();  // Evita comportamenti predefiniti
+          event.stopPropagation(); // Ferma la propagazione verso il canvas
+        },
+        move: this.dragListener.bind(this) },
+      autoScroll: true,
       inertia: true,
       modifiers: [
         interact.modifiers.restrictRect({
@@ -130,6 +137,7 @@ export class OverlayImageComponent implements AfterViewInit {
 
   dragListener(event: any) {
     // console.log('dragMoveListener:', event);
+    
     const target = event.target;
     const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
     const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;

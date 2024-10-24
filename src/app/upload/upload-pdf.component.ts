@@ -17,6 +17,7 @@ import { OverlayItemsService } from '../../services/overlay-items.service';
       <app-upload-file
           [inputLabel]="'Choose a pdf file to upload'"
           [fileType]= "'application/pdf'"
+          [fullpage]= "true"
           (uploadedFile)="onFileUploaded($event)"
         />
     </div>
