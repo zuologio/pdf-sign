@@ -21,3 +21,4 @@
 ## INVESTIGATIONS
 
 - documento banca is somehow encrypted and it needs to be decrypted before signing (?)
+
